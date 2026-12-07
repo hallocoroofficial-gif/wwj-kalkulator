@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wooden Works Jepara — Kalkulator HPP & Rekap Produksi</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #dce6f5 0%, #eef2f6 48%, #f3f5e8 100%);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(255, 255, 255, 0.85);
+      --stroke: #e2e8f0;
+      --ink: #111827;
+      --muted: #64748b;
+      --pill-dark: #111315;
+      --card-blue: #1d5cff;
+      --card-teal: #4c8c9c;
+      --card-black: #0f1115;
+      --card-yellow: #f6e752;
+      --pdf-red: #dc2626;
+      --pdf-red-hover: #b91c1c;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--ink);
+      padding-bottom: 56px;
+    }
+
+    /* TOP NAVIGATION BAR */
+    .topbar {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--pill-dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .brand span small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(12px);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-pill:hover { color: var(--ink); }
+
+    .nav-pill.active {
+      background: var(--pill-dark);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(17, 19, 21, 0.2);
+    }
+
+    .pill-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: inherit;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .nav-pill:not(.active) .pill-badge {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .btn-pdf-red {
+      border: none;
+      background: var(--pdf-red);
+      color: #fff;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+    .btn-pdf-red:hover {
+      background: var(--pdf-red-hover);
+      transform: translateY(-1px);
+    }
+
+    /* SHELL & LEFT FLOATING RAIL */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 24px;
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .left-rail {
+      background: var(--pill-dark);
+      border-radius: 999px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      transition: 0.15s;
+    }
+    .rail-btn:hover, .rail-btn.active {
+      background: #fff;
+      color: var(--pill-dark);
+    }
+
+    /* PAGE HEADER & KPI STRIP */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .page-title p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .kpi-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+    }
+    .kpi-mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .kpi-mini-val {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-mini-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .chip-yellow {
+      background: var(--card-yellow);
+      color: var(--ink);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .chip-blue {
+      background: var(--card-blue);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* BENTO GRID FOR CALCULATOR PAGES */
+    .bento-calc {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* 6 MARGIN CARDS */
+    .margin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .m-card {
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+      transition: transform 0.15s ease;
+    }
+    .m-card:hover { transform: translateY(-2px); }
+
+    .m-card.blue { background: var(--card-blue); color: #fff; }
+    .m-card.teal { background: var(--card-teal); color: #fff; }
+    .m-card.black { background: var(--card-black); color: #fff; }
+    .m-card.yellow { background: var(--card-yellow); color: var(--ink); }
+    .m-card.white { background: rgba(255,255,255,0.85); color: var(--ink); border: 1px solid #fff; }
+
+    .m-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .m-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    .m-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .m-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .m-card.white .m-dot, .m-card.yellow .m-dot {
+      background: rgba(15, 23, 42, 0.07);
+    }
+    .m-price {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .custom-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .custom-btn:hover {
+      background: var(--pill-dark);
+      color: #fff;
+      border-color: var(--pill-dark);
+    }
+    .custom-mini-input {
+      width: 62px !important;
+      padding: 4px 7px !important;
+      font-size: 0.75rem !important;
+      font-weight: 700;
+      border-radius: 999px !important;
+      text-align: center !important;
+    }
+
+    /* FORM INPUTS CLEAN */
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 11px;
+    }
+    .grid-board-form {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .sub-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .auto-tag {
+      color: var(--card-blue);
+      font-weight: 700;
+    }
+    .kbd-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 0.88rem;
+      transition: 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--card-blue);
+      box-shadow: 0 0 0 3px rgba(29, 92, 255, 0.14);
+      background: #fff;
+    }
+    input[type="number"] {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    input.auto-filled {
+      background: #fefce8;
+      border-color: #eab308;
+    }
+
+    /* BREAKDOWN MENTAH & MULTIPLEK INSIDE GLASS */
+    .breakdown-box {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+    .comp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .comp-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 1.5fr) repeat(3, minmax(60px, 0.75fr)) minmax(58px, 0.65fr) minmax(62px, 0.7fr) minmax(105px, 1fr) 32px;
+      gap: 6px;
+      align-items: center;
+      background: #fff;
+      padding: 7px 9px;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+    }
+    .comp-row label { display: none; }
+    .comp-subtotal {
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .del-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill input { width: auto; margin: 0; }
+
+    .btn-dark {
+      background: var(--pill-dark);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-dark:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .btn-soft {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-soft:hover { background: #f8fafc; }
+
+    /* RIGHT SIDEBAR LARGE PRODUCT PHOTO & DETAIL CARD */
+    .photo-card {
+      padding: 16px;
+    }
+    .large-photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px dashed #cbd5e1;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .large-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .large-photo-placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 16px;
+    }
+    .large-photo-placeholder strong {
+      display: block;
+      font-size: 1.2rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .photo-card-caption {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .profile-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .profile-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    .photo-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .photo-actions .btn-soft,
+    .photo-actions label.btn-soft {
+      flex: 1;
+      text-align: center;
+      margin: 0;
+    }
+
+    .detail-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 14px;
+    }
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      font-size: 0.82rem;
+    }
+    .detail-item span { color: var(--muted); font-size: 0.75rem; }
+    .detail-item strong { font-weight: 600; text-align: right; max-width: 185px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* REKAP PAGE */
+    .rekap-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-pill input, .search-pill select {
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      padding: 9px 10px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: center;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover td { background: #f8fafc; }
+    td.text-left, th.text-left { text-align: left; }
+    td.text-center { text-align: center; }
+
+    .col-total { background: #fef9c3 !important; font-weight: 700; }
+    .col-m-blue { background: #eff6ff !important; color: #1d4ed8; font-weight: 600; }
+    .col-m-teal { background: #ecfeff !important; color: #0e7490; font-weight: 700; }
+    .col-m-dark { background: #f1f5f9 !important; color: #0f172a; font-weight: 700; }
+    .thumb-tbl { width: 52px; height: 42px; object-fit: cover; border-radius: 8px; display: block; margin: auto; }
+    .comp-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.68rem;
+      margin-top: 2px;
+      color: #475569;
+    }
+
+    .hidden { display: none !important; }
+
+    /* PRINT / EXPORT PDF STYLES */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        color: #000 !important;
+      }
+      .topbar, .left-rail, .rekap-toolbar, .no-print {
+        display: none !important;
+      }
+      .shell {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #pageCalc, #pageBoard {
+        display: none !important;
+      }
+      #pageRekap {
+        display: block !important;
+      }
+      .glass-panel {
+        background: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .table-wrap {
+        overflow: visible !important;
+        border: 1px solid #94a3b8 !important;
+      }
+      table {
+        font-size: 0.68rem !important;
+      }
+      th, td {
+        padding: 5px 6px !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .bento-calc { grid-template-columns: 1fr; }
+      .margin-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .shell { grid-template-columns: 1fr; padding: 8px 14px; }
+      .left-rail { display: none; }
+      .margin-grid { grid-template-columns: 1fr 1fr; }
+      .grid-board-form { grid-template-columns: 1fr; }
+      .comp-row { grid-template-columns: repeat(2, 1fr); }
+      .comp-row label { display: block; }
+      .comp-subtotal { grid-column: 1 / -1; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">W</div>
+      <span>
+        Wooden Works Jepara
+        <small>Production Costing &amp; Margin System</small>
+      </span>
+    </div>
+
+    <nav class="nav-pills" aria-label="Navigasi Halaman">
+      <button type="button" class="nav-pill active" id="tabCalc" onclick="switchPage('calc')">
+        Kayu
+      </button>
+      <button type="button" class="nav-pill" id="tabBoard" onclick="switchPage('board')">
+        Multiplek
+      </button>
+      <button type="button" class="nav-pill" id="tabRekap" onclick="switchPage('rekap')">
+        Rekap Perhitungan <span class="pill-badge" id="navCountBadge">0</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" class="btn-pdf-red" onclick="exportPDF()">&#128438; Export PDF</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- FLOATING LEFT RAIL -->
+    <aside class="left-rail" aria-label="Pintasan Cepat">
+      <button type="button" class="rail-btn active" id="railCalc" title="Kayu" onclick="switchPage('calc')">&#9998;</button>
+      <button type="button" class="rail-btn" id="railBoard" title="Multiplek" onclick="switchPage('board')">&#9635;</button>
+      <button type="button" class="rail-btn" id="railRekap" title="Rekap Perhitungan" onclick="switchPage('rekap')">&#9776;</button>
+      <button type="button" class="rail-btn" title="Item Baru (Reset Form)" onclick="newProductFromRail()">+</button>
+      <button type="button" class="rail-btn" title="Export PDF" onclick="exportPDF()">&#8681;</button>
+    </aside>
+
+    <main>
+      <!-- ========================================================= -->
+      <!-- HALAMAN 1: KAYU (KOMPONEN MENTAH PER KATEGORI)            -->
+      <!-- ========================================================= -->
+      <section id="pageCalc">
+        <div class="page-header">
+          <div class="page-title">
+            <h1 id="formTitle">Kayu</h1>
+            <p>Hitung komponen mentahan, estimasi gerinda otomatis, dan simulasi margin jual.</p>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-mini">
+              <div class="kpi-mini-icon">&#9874;</div>
+              <div>
+                <div class="kpi-mini-val"><span id="topKpiMentah">Rp 0</span> <span class="chip-yellow">Mentah</span></div>
+                <div class="kpi-mini-sub">Total Komponen Kayu</div>
+              </div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-icon">&#9733;</div>
+              <div>
+                <div class="kpi-mini-val"><span id="topKpiTotal">Rp 0</span> <span class="chip-blue">HPP</span></div>
+                <div class="kpi-mini-sub">Total Biaya Produksi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-calc">
+          <!-- KOLOM KIRI -->
+          <div>
+            <!-- KARTU SIMULASI MARGIN -->
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h2>Simulasi Harga Jual &amp; Margin</h2>
+                <button type="button" class="btn-soft" onclick="focusCustomMargin('customMarginPct')">Ubah Margin Kastem</button>
+              </div>
+
+              <div class="margin-grid">
+                <div class="m-card blue">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Target Tinggi</div>
+                      <div class="m-sub">Margin 85%</div>
+                    </div>
+                    <div class="m-dot">85%</div>
+                  </div>
+                  <div class="m-price" id="liveM85">Rp 0</div>
+                </div>
+
+                <div class="m-card teal">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Standar Ekspor</div>
+                      <div class="m-sub">Margin 65%</div>
+                    </div>
+                    <div class="m-dot">65%</div>
+                  </div>
+                  <div class="m-price" id="liveM65">Rp 0</div>
+                </div>
+
+                <div class="m-card black">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Batas Bawah</div>
+                      <div class="m-sub">Margin 50%</div>
+                    </div>
+                    <div class="m-dot">50%</div>
+                  </div>
+                  <div class="m-price" id="liveM50">Rp 0</div>
+                </div>
+
+                <div class="m-card yellow">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Modal Pabrik</div>
+                      <div class="m-sub">Total Produksi (HPP)</div>
+                    </div>
+                    <div class="m-dot">HPP</div>
+                  </div>
+                  <div class="m-price" id="liveTotal">Rp 0</div>
+                </div>
+
+                <div class="m-card white">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Opsi Menengah</div>
+                      <div class="m-sub">Margin 75% / 70%</div>
+                    </div>
+                    <div class="m-dot">75%</div>
+                  </div>
+                  <div class="m-price" id="liveM75">Rp 0</div>
+                  <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">70%: <strong id="liveM70">Rp 0</strong></div>
+                </div>
+
+                <div class="m-card white">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Opsi Fleksibel Kastem</div>
+                      <div class="m-sub" id="liveCustomLabel">Margin 60%</div>
+                    </div>
+                    <div class="m-dot">%</div>
+                  </div>
+                  <div class="m-price" id="liveMCustom">Rp 0</div>
+                  <div class="custom-controls">
+                    <button type="button" class="custom-btn" onclick="stepCustomMargin('customMarginPct', -5)">-5%</button>
+                    <input type="number" step="any" id="customMarginPct" class="custom-mini-input" value="60" oninput="recalcLive()" onchange="recalcLive()" />
+                    <button type="button" class="custom-btn" onclick="stepCustomMargin('customMarginPct', 5)">+5%</button>
+                    <button type="button" class="custom-btn" onclick="promptCustomMargin('customMarginPct')">Ubah</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 2: BREAKDOWN KOMPONEN MENTAH -->
+            <div class="glass-panel" id="breakdownSection">
+              <div class="panel-head">
+                <h2>1. Breakdown Komponen Mentah</h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <span class="kbd-hint">&#8592; &#8594; &#8593; &#8595; Pindah Kolom/Baris</span>
+                  <button type="button" class="btn-soft" onclick="addComponentRow()">+ Komponen</button>
+                  <button type="button" class="btn-soft" onclick="resetCategoryTemplate()">Reset Template</button>
+                </div>
+              </div>
+
+              <div class="breakdown-box">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                  <div style="min-width:200px;">
+                    <label>Kategori Produk</label>
+                    <select id="mentahCategory" onchange="onCategoryChange(); updatePreviewCard('calc');">
+                      <option value="Wardrobe">Wardrobe</option>
+                      <option value="Kursi">Kursi</option>
+                      <option value="Meja">Meja</option>
+                      <option value="Kabinet">Kabinet</option>
+                      <option value="Wall Panel">Wall Panel</option>
+                      <option value="Sofa">Sofa</option>
+                      <option value="Custom">Custom / Kosong</option>
+                    </select>
+                  </div>
+                  <div style="font-size:0.76rem; color:var(--muted);">
+                    Rumus: <strong>P &times; L &times; T &times; Faktor (30) &times; Part</strong>
+                  </div>
+                </div>
+
+                <div class="comp-list" id="componentList"></div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:0.84rem;">
+                  <span>Subtotal Mentahan: <strong id="breakdownSubtotalText">Rp 0</strong></span>
+                  <button type="button" class="btn-soft" onclick="applyBreakdownToMentah(true)">Sinkron ke Mentah</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 3: RINCIAN BIAYA PRODUKSI -->
+            <div class="glass-panel" id="costSection">
+              <div class="panel-head">
+                <h2>2. Biaya Pengerjaan, Material &amp; Packing</h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <span class="kbd-hint">&#8592; &#8594; &#8593; &#8595; Pindah Kolom/Baris</span>
+                  <label class="toggle-pill">
+                    <input type="checkbox" id="autoCalcToggle" checked onchange="onToggleAuto()" />
+                    <span>Auto dari Gerinda</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid-form" id="costGrid">
+                <div class="form-group">
+                  <label>Harga Mentah <span class="auto-tag" id="mentahSourceTag">[Breakdown]</span></label>
+                  <input type="number" class="arrow-nav" id="mentah" placeholder="0" oninput="onManualMentah()" />
+                </div>
+                <div class="form-group">
+                  <label>Gerinda</label>
+                  <input type="number" class="arrow-nav" id="gerinda" placeholder="0" oninput="onGerindaChange()" />
+                </div>
+                <div class="form-group">
+                  <label>Jasa Finishing <span class="auto-tag">[2.5x]</span></label>
+                  <input type="number" class="arrow-nav" id="jasaFinishing" placeholder="0" oninput="onManualDerived('jasaFinishing')" />
+                </div>
+                <div class="form-group">
+                  <label>Bahan Finishing <span class="auto-tag">[8x]</span></label>
+                  <input type="number" class="arrow-nav" id="bahanFinishing" placeholder="0" oninput="onManualDerived('bahanFinishing')" />
+                </div>
+                <div class="form-group">
+                  <label>Jasa Packing <span class="auto-tag">[&lt;Gerinda]</span></label>
+                  <input type="number" class="arrow-nav" id="jasaPacking" placeholder="0" oninput="onManualDerived('jasaPacking')" />
+                </div>
+                <div class="form-group">
+                  <label>Bahan Packing <span class="auto-tag">[4x]</span></label>
+                  <input type="number" class="arrow-nav" id="bahanPacking" placeholder="0" oninput="onManualDerived('bahanPacking')" />
+                </div>
+                <div class="form-group">
+                  <label>Veneer / HPL</label>
+                  <input type="number" class="arrow-nav" id="veneer" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Anyaman / Rotan</label>
+                  <input type="number" class="arrow-nav" id="rotan" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Jasa Jok / Bantalan</label>
+                  <input type="number" class="arrow-nav" id="jasaJok" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Kain Jok</label>
+                  <input type="number" class="arrow-nav" id="kainJok" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Besi / Stainless</label>
+                  <input type="number" class="arrow-nav" id="besi" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Powder Coating / Duco</label>
+                  <input type="number" class="arrow-nav" id="powderCoating" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Marmer</label>
+                  <input type="number" class="arrow-nav" id="marmer" placeholder="0" oninput="recalcLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Lain-lain</label>
+                  <input type="number" class="arrow-nav" id="lainLain" placeholder="0" oninput="recalcLive()" />
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; justify-content:flex-end;">
+                <button type="button" class="btn-soft" onclick="resetForm()">Reset Form</button>
+                <button type="button" class="btn-dark" onclick="saveItem('calc')">Simpan ke Rekap Perhitungan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN -->
+          <div>
+            <input type="hidden" id="editId" />
+
+            <div class="glass-panel photo-card">
+              <div class="large-photo-box">
+                <img id="fotoPreview" src="" alt="Foto Produk" style="display:none;" />
+                <div class="large-photo-placeholder" id="fotoPlaceholder">
+                  <strong>WWJ</strong>
+                  <span style="font-size:0.78rem;">Foto produk tampil penuh sesuai lebar kolom</span>
+                </div>
+              </div>
+
+              <div class="photo-card-caption">
+                <div>
+                  <h3 class="profile-name" id="previewNama">Produk Baru</h3>
+                  <p class="profile-sub" id="previewClient">Client: - &bull; Wardrobe</p>
+                </div>
+              </div>
+
+              <div class="photo-actions">
+                <label class="btn-soft">
+                  &#128247; Pilih Foto
+                  <input type="file" id="fotoInput" accept="image/*" onchange="handleImage(event)" style="display:none;" />
+                </label>
+                <button type="button" class="btn-soft" onclick="clearPhoto()">Hapus Foto</button>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h2>Informasi Produk</h2>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="form-group">
+                  <label>Nama Client / Project</label>
+                  <input type="text" id="client" placeholder="Misal: Kaj Maloney / Riia" oninput="updatePreviewCard('calc')" />
+                </div>
+                <div class="form-group">
+                  <label>Nama Item / Produk</label>
+                  <input type="text" id="nama" placeholder="Misal: Wardrobe 2 Pintu" oninput="updatePreviewCard('calc')" />
+                </div>
+                <div class="form-group">
+                  <label>Ukuran Produk (P &times; L &times; T cm)</label>
+                  <input type="text" id="ukuran" placeholder="Misal: 120 x 60 x 200 cm" oninput="updatePreviewCard('calc')" />
+                </div>
+                <div class="form-group">
+                  <label>Bahan Utama</label>
+                  <input type="text" id="bahan" placeholder="Misal: Jati + Triplex" oninput="updatePreviewCard('calc')" />
+                </div>
+                <div class="form-group">
+                  <label>Status / Note</label>
+                  <input type="text" id="note" placeholder="Catatan konstruksi / finishing" oninput="updatePreviewCard('calc')" />
+                </div>
+              </div>
+
+              <div class="detail-list" style="margin-top:16px;">
+                <div class="detail-item">
+                  <span>Ukuran</span>
+                  <strong id="sideUkuran">-</strong>
+                </div>
+                <div class="detail-item">
+                  <span>Bahan</span>
+                  <strong id="sideBahan">-</strong>
+                </div>
+                <div class="detail-item">
+                  <span>Catatan</span>
+                  <strong id="sideNote">-</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- HALAMAN 2: MULTIPLEK (KAYU, MULTIPLEK & HPL / VENEER)     -->
+      <!-- ========================================================= -->
+      <section id="pageBoard" class="hidden">
+        <div class="page-header">
+          <div class="page-title">
+            <h1>Multiplek</h1>
+            <p>Hitung tebal &amp; kebutuhan multiplek serta HPL / veneer tanpa kategori produk.</p>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-mini">
+              <div class="kpi-mini-icon">&#9635;</div>
+              <div>
+                <div class="kpi-mini-val"><span id="boardKpiMaterial">Rp 0</span> <span class="chip-yellow">Material</span></div>
+                <div class="kpi-mini-sub">Kayu + Multiplek + HPL/Veneer</div>
+              </div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-icon">&#9733;</div>
+              <div>
+                <div class="kpi-mini-val"><span id="boardKpiTotal">Rp 0</span> <span class="chip-blue">HPP</span></div>
+                <div class="kpi-mini-sub">Total Biaya Produksi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-calc">
+          <!-- KOLOM KIRI -->
+          <div>
+            <!-- KARTU SIMULASI MARGIN -->
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h2>Simulasi Harga Jual &amp; Margin</h2>
+                <button type="button" class="btn-soft" onclick="focusCustomMargin('boardCustomMarginPct')">Ubah Margin Kastem</button>
+              </div>
+
+              <div class="margin-grid">
+                <div class="m-card blue">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Target Tinggi</div>
+                      <div class="m-sub">Margin 85%</div>
+                    </div>
+                    <div class="m-dot">85%</div>
+                  </div>
+                  <div class="m-price" id="boardM85">Rp 0</div>
+                </div>
+
+                <div class="m-card teal">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Standar Ekspor</div>
+                      <div class="m-sub">Margin 65%</div>
+                    </div>
+                    <div class="m-dot">65%</div>
+                  </div>
+                  <div class="m-price" id="boardM65">Rp 0</div>
+                </div>
+
+                <div class="m-card black">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Batas Bawah</div>
+                      <div class="m-sub">Margin 50%</div>
+                    </div>
+                    <div class="m-dot">50%</div>
+                  </div>
+                  <div class="m-price" id="boardM50">Rp 0</div>
+                </div>
+
+                <div class="m-card yellow">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Modal Pabrik</div>
+                      <div class="m-sub">Total Produksi (HPP)</div>
+                    </div>
+                    <div class="m-dot">HPP</div>
+                  </div>
+                  <div class="m-price" id="boardTotal">Rp 0</div>
+                </div>
+
+                <div class="m-card white">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Opsi Menengah</div>
+                      <div class="m-sub">Margin 75% / 70%</div>
+                    </div>
+                    <div class="m-dot">75%</div>
+                  </div>
+                  <div class="m-price" id="boardM75">Rp 0</div>
+                  <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">70%: <strong id="boardM70">Rp 0</strong></div>
+                </div>
+
+                <div class="m-card white">
+                  <div class="m-card-top">
+                    <div>
+                      <div class="m-tag">Opsi Fleksibel Kastem</div>
+                      <div class="m-sub" id="boardCustomLabel">Margin 60%</div>
+                    </div>
+                    <div class="m-dot">%</div>
+                  </div>
+                  <div class="m-price" id="boardMCustom">Rp 0</div>
+                  <div class="custom-controls">
+                    <button type="button" class="custom-btn" onclick="stepCustomMargin('boardCustomMarginPct', -5)">-5%</button>
+                    <input type="number" step="any" id="boardCustomMarginPct" class="custom-mini-input" value="60" oninput="recalcBoardLive()" onchange="recalcBoardLive()" />
+                    <button type="button" class="custom-btn" onclick="stepCustomMargin('boardCustomMarginPct', 5)">+5%</button>
+                    <button type="button" class="custom-btn" onclick="promptCustomMargin('boardCustomMarginPct')">Ubah</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 1: INPUT KAYU, MULTIPLEK & HPL / VENEER -->
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h2>1. Input Kayu, Multiplek &amp; HPL / Veneer</h2>
+                <span class="kbd-hint">&#8592; &#8594; &#8593; &#8595; Pindah Kolom/Baris</span>
+              </div>
+
+              <div class="breakdown-box">
+                <div class="grid-board-form" id="boardMaterialGrid">
+                  <div class="form-group">
+                    <label>Kayu (Rp)</label>
+                    <input type="number" class="board-nav" id="boardKayu" placeholder="0" oninput="recalcBoardLive()" />
+                    <span class="sub-hint">Biaya rangka / kayu mentah</span>
+                  </div>
+                  <div class="form-group">
+                    <label>Tebal Multiplek (mm)</label>
+                    <input type="number" step="any" class="board-nav" id="boardTebalMultiplek" placeholder="Misal: 18" oninput="recalcBoardLive()" />
+                    <span class="sub-hint">Catatan ketebalan papan</span>
+                  </div>
+                  <div class="form-group">
+                    <label>Kebutuhan Multiplek (Lembar / Unit)</label>
+                    <input type="number" step="any" class="board-nav" id="boardKebutuhanMultiplek" placeholder="0" oninput="recalcBoardLive()" />
+                    <span class="sub-hint">Jumlah lembar / kebutuhan</span>
+                  </div>
+                  <div class="form-group">
+                    <label>Harga Multiplek (Rp)</label>
+                    <input type="number" class="board-nav" id="boardHargaMultiplek" placeholder="0" oninput="recalcBoardLive()" />
+                    <span class="sub-hint">Subtotal: <strong id="subMultiplekText">Rp 0</strong></span>
+                  </div>
+                  <div class="form-group">
+                    <label>Kebutuhan HPL / Veneer (Lembar / m&sup2;)</label>
+                    <input type="number" step="any" class="board-nav" id="boardKebutuhanHpl" placeholder="0" oninput="recalcBoardLive()" />
+                    <span class="sub-hint">Jumlah lembar / kebutuhan</span>
+                  </div>
+                  <div class="form-group">
+                    <label>Harga HPL / Veneer (Rp)</label>
+                    <input type="number" class="board-nav" id="boardHargaHpl" placeholder="0" oninput="recalcBoardLive()" />
+                    <span class="sub-hint">Subtotal: <strong id="subHplText">Rp 0</strong></span>
+                  </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:0.84rem;">
+                  <span>Subtotal Kayu + Multiplek + HPL/Veneer: <strong id="boardSubtotalText">Rp 0</strong></span>
+                  <span style="font-size:0.75rem; color:var(--muted);">Otomatis terhitung ke HPP &amp; Rekap</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 2: BIAYA PENGERJAAN & PACKING -->
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h2>2. Biaya Pengerjaan &amp; Packing</h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <span class="kbd-hint">&#8592; &#8594; &#8593; &#8595; Pindah Kolom/Baris</span>
+                  <label class="toggle-pill">
+                    <input type="checkbox" id="boardAutoCalcToggle" checked onchange="onBoardToggleAuto()" />
+                    <span>Auto dari Gerinda</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid-form" id="boardCostGrid">
+                <div class="form-group">
+                  <label>Gerinda</label>
+                  <input type="number" class="board-nav" id="boardGerinda" placeholder="0" oninput="onBoardGerindaChange()" />
+                </div>
+                <div class="form-group">
+                  <label>Jasa Finishing <span class="auto-tag">[2.5x]</span></label>
+                  <input type="number" class="board-nav" id="boardJasaFinishing" placeholder="0" oninput="onBoardManualDerived('boardJasaFinishing')" />
+                </div>
+                <div class="form-group">
+                  <label>Bahan Finishing <span class="auto-tag">[8x]</span></label>
+                  <input type="number" class="board-nav" id="boardBahanFinishing" placeholder="0" oninput="onBoardManualDerived('boardBahanFinishing')" />
+                </div>
+                <div class="form-group">
+                  <label>Jasa Packing <span class="auto-tag">[&lt;Gerinda]</span></label>
+                  <input type="number" class="board-nav" id="boardJasaPacking" placeholder="0" oninput="onBoardManualDerived('boardJasaPacking')" />
+                </div>
+                <div class="form-group">
+                  <label>Bahan Packing <span class="auto-tag">[4x]</span></label>
+                  <input type="number" class="board-nav" id="boardBahanPacking" placeholder="0" oninput="onBoardManualDerived('boardBahanPacking')" />
+                </div>
+                <div class="form-group">
+                  <label>Besi / Stainless</label>
+                  <input type="number" class="board-nav" id="boardBesi" placeholder="0" oninput="recalcBoardLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Powder Coating / Duco</label>
+                  <input type="number" class="board-nav" id="boardPowder" placeholder="0" oninput="recalcBoardLive()" />
+                </div>
+                <div class="form-group">
+                  <label>Lain-lain</label>
+                  <input type="number" class="board-nav" id="boardLain" placeholder="0" oninput="recalcBoardLive()" />
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; justify-content:flex-end;">
+                <button type="button" class="btn-soft" onclick="resetBoardForm()">Reset Form</button>
+                <button type="button" class="btn-dark" onclick="saveItem('board')">Simpan ke Rekap Perhitungan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN -->
+          <div>
+            <div class="glass-panel photo-card">
+              <div class="large-photo-box">
+                <img id="boardFotoPreview" src="" alt="Foto Produk" style="display:none;" />
+                <div class="large-photo-placeholder" id="boardFotoPlaceholder">
+                  <strong>WWJ</strong>
+                  <span style="font-size:0.78rem;">Foto produk tampil penuh sesuai lebar kolom</span>
+                </div>
+              </div>
+
+              <div class="photo-card-caption">
+                <div>
+                  <h3 class="profile-name" id="boardPreviewNama">Produk Baru</h3>
+                  <p class="profile-sub" id="boardPreviewClient">Client: - &bull; Multiplek</p>
+                </div>
+              </div>
+
+              <div class="photo-actions">
+                <label class="btn-soft">
+                  &#128247; Pilih Foto
+                  <input type="file" id="boardFotoInput" accept="image/*" onchange="handleBoardImage(event)" style="display:none;" />
+                </label>
+                <button type="button" class="btn-soft" onclick="clearBoardPhoto()">Hapus Foto</button>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h2>Informasi Produk</h2>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="form-group">
+                  <label>Nama Client / Project</label>
+                  <input type="text" id="boardClient" placeholder="Misal: Kaj Maloney / Riia" oninput="updatePreviewCard('board')" />
+                </div>
+                <div class="form-group">
+                  <label>Nama Item / Produk</label>
+                  <input type="text" id="boardNama" placeholder="Misal: Credenza Multiplek HPL" oninput="updatePreviewCard('board')" />
+                </div>
+                <div class="form-group">
+                  <label>Ukuran Produk (P &times; L &times; T cm)</label>
+                  <input type="text" id="boardUkuran" placeholder="Misal: 180 x 45 x 75 cm" oninput="updatePreviewCard('board')" />
+                </div>
+                <div class="form-group">
+                  <label>Catatan / Keterangan</label>
+                  <input type="text" id="boardNote" placeholder="Catatan multiplek / HPL / veneer" oninput="updatePreviewCard('board')" />
+                </div>
+              </div>
+
+              <div class="detail-list" style="margin-top:16px;">
+                <div class="detail-item">
+                  <span>Ukuran</span>
+                  <strong id="boardSideUkuran">-</strong>
+                </div>
+                <div class="detail-item">
+                  <span>Catatan</span>
+                  <strong id="boardSideNote">-</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- HALAMAN 3: REKAP PERHITUNGAN                              -->
+      <!-- ========================================================= -->
+      <section id="pageRekap" class="hidden">
+        <div class="page-header">
+          <div class="page-title">
+            <h1>Rekap Perhitungan</h1>
+            <p>Daftar seluruh kalkulasi HPP &amp; harga jual Wooden Works Jepara yang tersimpan.</p>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-mini">
+              <div class="kpi-mini-icon">&#128230;</div>
+              <div>
+                <div class="kpi-mini-val"><span id="rekapTotalItems">0</span> <span class="chip-blue">Item</span></div>
+                <div class="kpi-mini-sub">Tersimpan di Database</div>
+              </div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-icon">&#128176;</div>
+              <div>
+                <div class="kpi-mini-val"><span id="rekapSumHpp">Rp 0</span> <span class="chip-yellow">Total HPP</span></div>
+                <div class="kpi-mini-sub">Akumulasi Biaya Produksi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="rekap-toolbar">
+            <div class="search-pill">
+              <input type="text" id="searchInput" placeholder="Cari client, nama item, bahan..." style="width:240px;" oninput="renderTable()" />
+              <select id="filterCategory" style="width:185px;" onchange="renderTable()">
+                <option value="">Semua Tipe / Kategori</option>
+                <option value="Wardrobe">Wardrobe</option>
+                <option value="Kursi">Kursi</option>
+                <option value="Meja">Meja</option>
+                <option value="Kabinet">Kabinet</option>
+                <option value="Wall Panel">Wall Panel</option>
+                <option value="Sofa">Sofa</option>
+                <option value="Multiplek">Multiplek</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-dark" onclick="newProductFromRail()">+ Hitung Produk Baru</button>
+              <button type="button" class="btn-pdf-red" onclick="exportPDF()">&#128438; Export PDF</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NO</th>
+                  <th class="no-print">AKSI</th>
+                  <th>CLIENT</th>
+                  <th>STATUS / NOTE</th>
+                  <th>GAMBAR</th>
+                  <th>NAMA ITEM</th>
+                  <th>KATEGORI</th>
+                  <th>UKURAN (CM)</th>
+                  <th>BAHAN</th>
+                  <th>MENTAHAN</th>
+                  <th>GERINDA</th>
+                  <th>JASA FINISHING</th>
+                  <th>BAHAN FINISHING</th>
+                  <th>VENEER / HPL</th>
+                  <th>ANYAMAN / ROTAN</th>
+                  <th>JASA JOK</th>
+                  <th>KAIN JOK</th>
+                  <th>BESI / STAINLESS</th>
+                  <th>POWDER / DUCO</th>
+                  <th>MARMER</th>
+                  <th>LAIN-LAIN</th>
+                  <th>JASA PACKING</th>
+                  <th>BAHAN PACKING</th>
+                  <th style="background:#fef9c3;">TOTAL PRODUKSI</th>
+                  <th style="background:#eff6ff;">MARGIN 85%</th>
+                  <th>MARGIN 75%</th>
+                  <th>MARGIN 70%</th>
+                  <th style="background:#ecfeff;">MARGIN 65%</th>
+                  <th>MARGIN 55%</th>
+                  <th style="background:#f1f5f9;">MARGIN 50%</th>
+                  <th>CUSTOM</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'wwj_hpp_database_v2';
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let currentPhotoData = '';
+  let boardPhotoData = '';
+  let currentComponents = [];
+  let mentahManualLocked = false;
+  let activePage = 'calc';
+
+  const CATEGORY_TEMPLATES = {
+    Wardrobe: ['Pintu', 'Lambung', 'Pager Samping', 'Pager Belakang', 'Laci', 'Tundan'],
+    Kursi: ['Sandaran', 'Dudukan', 'Kaki Depan', 'Kaki Belakang', 'Apit / Palang'],
+    Meja: ['Top / Daun Meja', 'Kaki Meja', 'Apit / Rangka', 'Laci / Rak Bawah'],
+    Kabinet: ['Pintu', 'Body / Lambung', 'Top & Bottom', 'Laci', 'Sekat / Rak'],
+    'Wall Panel': ['Panel Utama', 'Lis / Bingkai', 'Rangka / Backing'],
+    Sofa: ['Rangka Utama', 'Sandaran', 'Lengan / Sandaran Tangan', 'Kaki Sofa', 'Palang Penyangga'],
+    Custom: ['Komponen 1']
+  };
+
+  const costFields = [
+    'mentah', 'gerinda', 'jasaFinishing', 'bahanFinishing',
+    'veneer', 'rotan', 'jasaJok', 'kainJok', 'besi',
+    'powderCoating', 'marmer', 'lainLain', 'jasaPacking', 'bahanPacking'
+  ];
+
+  const derivedFields = ['jasaFinishing', 'bahanFinishing', 'jasaPacking', 'bahanPacking'];
+  const manualOverride = {
+    jasaFinishing: false,
+    bahanFinishing: false,
+    jasaPacking: false,
+    bahanPacking: false
+  };
+
+  const boardDerivedFields = ['boardJasaFinishing', 'boardBahanFinishing', 'boardJasaPacking', 'boardBahanPacking'];
+  const boardManualOverride = {
+    boardJasaFinishing: false,
+    boardBahanFinishing: false,
+    boardJasaPacking: false,
+    boardBahanPacking: false
+  };
+
+  /* EXPORT PDF */
+  function exportPDF() {
+    renderTable();
+    window.print();
+  }
+
+  /* CUSTOM MARGIN CONTROLS */
+  function focusCustomMargin(inputId) {
+    const inp = document.getElementById(inputId);
+    inp.focus();
+    inp.select();
+  }
+
+  function stepCustomMargin(inputId, delta) {
+    const inp = document.getElementById(inputId);
+    const current = parseFloat(inp.value) || 0;
+    inp.value = Math.max(0, current + delta);
+    if (inputId === 'boardCustomMarginPct') recalcBoardLive();
+    else recalcLive();
+  }
+
+  function promptCustomMargin(inputId) {
+    const inp = document.getElementById(inputId);
+    const val = prompt('Masukkan persentase Margin Kastem (%)', inp.value || '60');
+    if (val === null) return;
+    const num = parseFloat(val);
+    if (!Number.isNaN(num) && num >= 0) {
+      inp.value = num;
+      if (inputId === 'boardCustomMarginPct') recalcBoardLive();
+      else recalcLive();
+    }
+  }
+
+  /* ARROW KEY NAVIGATION */
+  function bindGridArrowNav(containerId, selector, colApproxWidth = 186) {
+    const grid = document.getElementById(containerId);
+    if (!grid) return;
+    const inputs = Array.from(grid.querySelectorAll(selector));
+    const computedCols = Math.max(1, Math.round(grid.getBoundingClientRect().width / colApproxWidth));
+
+    inputs.forEach((el, idx) => {
+      el.onkeydown = (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        let next = null;
+        if (e.key === 'ArrowRight') next = idx + 1;
+        if (e.key === 'ArrowLeft') next = idx - 1;
+        if (e.key === 'ArrowDown') next = idx + computedCols;
+        if (e.key === 'ArrowUp') next = idx - computedCols;
+
+        if (next !== null && next >= 0 && next < inputs.length) {
+          e.preventDefault();
+          const target = inputs[next];
+          target.focus();
+          if (target.select) target.select();
+        }
+      };
+    });
+  }
+
+  function bindAllArrowNav() {
+    bindGridArrowNav('costGrid', 'input.arrow-nav', 186);
+    bindGridArrowNav('boardMaterialGrid', 'input.board-nav', 260);
+    bindGridArrowNav('boardCostGrid', 'input.board-nav', 186);
+  }
+
+  /* PAGE SWITCHER */
+  function switchPage(page) {
+    activePage = page;
+    document.getElementById('pageCalc').classList.toggle('hidden', page !== 'calc');
+    document.getElementById('pageBoard').classList.toggle('hidden', page !== 'board');
+    document.getElementById('pageRekap').classList.toggle('hidden', page !== 'rekap');
+
+    document.getElementById('tabCalc').classList.toggle('active', page === 'calc');
+    document.getElementById('tabBoard').classList.toggle('active', page === 'board');
+    document.getElementById('tabRekap').classList.toggle('active', page === 'rekap');
+
+    document.getElementById('railCalc').classList.toggle('active', page === 'calc');
+    document.getElementById('railBoard').classList.toggle('active', page === 'board');
+    document.getElementById('railRekap').classList.toggle('active', page === 'rekap');
+
+    if (page === 'rekap') renderTable();
+    else bindAllArrowNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function newProductFromRail() {
+    if (activePage === 'board') {
+      resetBoardForm();
+      switchPage('board');
+    } else {
+      resetForm();
+      switchPage('calc');
+    }
+  }
+
+  function updatePreviewCard(mode) {
+    if (mode === 'board') {
+      const nama = document.getElementById('boardNama').value.trim();
+      const client = document.getElementById('boardClient').value.trim();
+      const ukuran = document.getElementById('boardUkuran').value.trim();
+      const note = document.getElementById('boardNote').value.trim();
+
+      document.getElementById('boardPreviewNama').textContent = nama || 'Produk Baru';
+      document.getElementById('boardPreviewClient').textContent = `Client: ${client || '-'} • Multiplek`;
+      document.getElementById('boardSideUkuran').textContent = ukuran || '-';
+      document.getElementById('boardSideNote').textContent = note || '-';
+      return;
+    }
+
+    const nama = document.getElementById('nama').value.trim();
+    const client = document.getElementById('client').value.trim();
+    const cat = document.getElementById('mentahCategory').value;
+    const ukuran = document.getElementById('ukuran').value.trim();
+    const bahan = document.getElementById('bahan').value.trim();
+    const note = document.getElementById('note').value.trim();
+
+    document.getElementById('previewNama').textContent = nama || 'Produk Baru';
+    document.getElementById('previewClient').textContent = `Client: ${client || '-'} • ${cat}`;
+    document.getElementById('sideUkuran').textContent = ukuran || '-';
+    document.getElementById('sideBahan').textContent = bahan || '-';
+    document.getElementById('sideNote').textContent = note || '-';
+  }
+
+  /* ========================================================= */
+  /* HALAMAN 1 LOGIC (KAYU)                                    */
+  /* ========================================================= */
+  function makeComp(name = '') {
+    return {
+      id: Math.random().toString(36).slice(2, 9),
+      name,
+      p: '',
+      l: '',
+      t: '',
+      factor: 30,
+      qty: 1
+    };
+  }
+
+  function loadTemplateForCategory(cat) {
+    const names = CATEGORY_TEMPLATES[cat] || ['Komponen 1'];
+    currentComponents = names.map(n => makeComp(n));
+    mentahManualLocked = false;
+    renderComponents();
+    applyBreakdownToMentah(false);
+  }
+
+  function onCategoryChange() {
+    const cat = document.getElementById('mentahCategory').value;
+    loadTemplateForCategory(cat);
+  }
+
+  function resetCategoryTemplate() {
+    const cat = document.getElementById('mentahCategory').value;
+    if (!confirm(`Muat ulang daftar komponen standar untuk kategori "${cat}"?`)) return;
+    loadTemplateForCategory(cat);
+  }
+
+  function addComponentRow() {
+    currentComponents.push(makeComp(''));
+    renderComponents();
+  }
+
+  function removeComponentRow(compId) {
+    currentComponents = currentComponents.filter(c => c.id !== compId);
+    renderComponents();
+    applyBreakdownToMentah(false);
+  }
+
+  function calcCompSubtotal(c) {
+    const p = parseFloat(c.p) || 0;
+    const l = parseFloat(c.l) || 0;
+    const t = parseFloat(c.t) || 0;
+    const factor = parseFloat(c.factor);
+    const f = Number.isNaN(factor) ? 30 : factor;
+    const qty = parseFloat(c.qty) || 0;
+    return p * l * t * f * qty;
+  }
+
+  function getBreakdownTotal() {
+    return currentComponents.reduce((sum, c) => sum + calcCompSubtotal(c), 0);
+  }
+
+  function updateComponentField(compId, field, rawVal) {
+    const comp = currentComponents.find(c => c.id === compId);
+    if (!comp) return;
+    if (field === 'name') {
+      comp.name = rawVal;
+    } else {
+      comp[field] = rawVal;
+    }
+    const subEl = document.getElementById('sub_' + compId);
+    if (subEl) subEl.textContent = formatRp(calcCompSubtotal(comp));
+    mentahManualLocked = false;
+    applyBreakdownToMentah(false);
+  }
+
+  function applyBreakdownToMentah(forceUnlock = false) {
+    const totalBreakdown = getBreakdownTotal();
+    document.getElementById('breakdownSubtotalText').textContent = formatRp(totalBreakdown);
+
+    if (forceUnlock) mentahManualLocked = false;
+
+    const mentahInput = document.getElementById('mentah');
+    const tagEl = document.getElementById('mentahSourceTag');
+
+    if (!mentahManualLocked) {
+      if (totalBreakdown > 0) {
+        mentahInput.value = Math.round(totalBreakdown);
+        mentahInput.classList.add('auto-filled');
+        tagEl.textContent = '[Breakdown]';
+      } else {
+        mentahInput.value = '';
+        mentahInput.classList.remove('auto-filled');
+        tagEl.textContent = '[Breakdown]';
+      }
+      recalcLive();
+    } else {
+      tagEl.textContent = '[Manual]';
+    }
+  }
+
+  function onManualMentah() {
+    mentahManualLocked = true;
+    document.getElementById('mentah').classList.remove('auto-filled');
+    document.getElementById('mentahSourceTag').textContent = '[Manual]';
+    recalcLive();
+  }
+
+  function renderComponents() {
+    const list = document.getElementById('componentList');
+    list.innerHTML = '';
+
+    const fieldsPerRow = 6;
+
+    currentComponents.forEach((c, rIdx) => {
+      const sub = calcCompSubtotal(c);
+      const row = document.createElement('div');
+      row.className = 'comp-row';
+      row.innerHTML = `
+        <div>
+          <label>Komponen</label>
+          <input type="text" class="comp-nav" data-r="${rIdx}" data-c="0" value="${escapeAttr(c.name)}" placeholder="Komponen" oninput="updateComponentField('${c.id}', 'name', this.value)" />
+        </div>
+        <div>
+          <label>P</label>
+          <input type="number" step="any" class="comp-nav" data-r="${rIdx}" data-c="1" value="${c.p}" placeholder="P" oninput="updateComponentField('${c.id}', 'p', this.value)" />
+        </div>
+        <div>
+          <label>L</label>
+          <input type="number" step="any" class="comp-nav" data-r="${rIdx}" data-c="2" value="${c.l}" placeholder="L" oninput="updateComponentField('${c.id}', 'l', this.value)" />
+        </div>
+        <div>
+          <label>T</label>
+          <input type="number" step="any" class="comp-nav" data-r="${rIdx}" data-c="3" value="${c.t}" placeholder="T" oninput="updateComponentField('${c.id}', 't', this.value)" />
+        </div>
+        <div>
+          <label>Faktor</label>
+          <input type="number" step="any" class="comp-nav" data-r="${rIdx}" data-c="4" value="${c.factor}" placeholder="30" oninput="updateComponentField('${c.id}', 'factor', this.value)" />
+        </div>
+        <div>
+          <label>Part</label>
+          <input type="number" step="any" class="comp-nav" data-r="${rIdx}" data-c="5" value="${c.qty}" placeholder="Part" oninput="updateComponentField('${c.id}', 'qty', this.value)" />
+        </div>
+        <div class="comp-subtotal" id="sub_${c.id}">${formatRp(sub)}</div>
+        <button type="button" class="del-x" title="Hapus baris" onclick="removeComponentRow('${c.id}')">&times;</button>
+      `;
+      list.appendChild(row);
+    });
+
+    const navInputs = Array.from(list.querySelectorAll('input.comp-nav'));
+    navInputs.forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        const r = parseInt(inp.dataset.r, 10);
+        const col = parseInt(inp.dataset.c, 10);
+        let nr = r;
+        let nc = col;
+
+        if (e.key === 'ArrowRight') nc = col + 1;
+        if (e.key === 'ArrowLeft') nc = col - 1;
+        if (e.key === 'ArrowDown') nr = r + 1;
+        if (e.key === 'ArrowUp') nr = r - 1;
+
+        if (nc >= fieldsPerRow) { nc = 0; nr += 1; }
+        if (nc < 0) { nc = fieldsPerRow - 1; nr -= 1; }
+
+        const target = list.querySelector(`input.comp-nav[data-r="${nr}"][data-c="${nc}"]`);
+        if (target) {
+          e.preventDefault();
+          target.focus();
+          if (target.select) target.select();
+        }
+      });
+    });
+
+    document.getElementById('breakdownSubtotalText').textContent = formatRp(getBreakdownTotal());
+  }
+
+  function escapeAttr(str) {
+    return String(str || '').replace(/"/g, '&quot;');
+  }
+
+  function formatRp(num) {
+    return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+  }
+
+  function getNum(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+  }
+
+  function setFieldValue(id, val, isAutoHighlight) {
+    const el = document.getElementById(id);
+    if (!val || val === 0) {
+      el.value = '';
+    } else {
+      el.value = Math.round(val);
+    }
+    if (isAutoHighlight && val > 0) {
+      el.classList.add('auto-filled');
+    } else {
+      el.classList.remove('auto-filled');
+    }
+  }
+
+  function applyGerindaFormula(forceAll = false) {
+    const toggle = document.getElementById('autoCalcToggle');
+    if (!toggle.checked) return;
+
+    const gerindaRaw = document.getElementById('gerinda').value;
+    const gerinda = parseFloat(gerindaRaw) || 0;
+
+    if (forceAll) {
+      derivedFields.forEach(k => manualOverride[k] = false);
+    }
+
+    if (gerindaRaw === '' || gerinda === 0) {
+      derivedFields.forEach(k => {
+        if (!manualOverride[k]) setFieldValue(k, 0, false);
+      });
+      return;
+    }
+
+    const rules = {
+      jasaFinishing: gerinda * 2.5,
+      bahanFinishing: gerinda * 8,
+      jasaPacking: (gerinda * 2) / 3,
+      bahanPacking: gerinda * 4
+    };
+
+    derivedFields.forEach(k => {
+      if (!manualOverride[k]) {
+        setFieldValue(k, rules[k], true);
+      }
+    });
+  }
+
+  function onGerindaChange() {
+    derivedFields.forEach(k => manualOverride[k] = false);
+    applyGerindaFormula(false);
+    recalcLive();
+  }
+
+  function onManualDerived(fieldId) {
+    manualOverride[fieldId] = true;
+    document.getElementById(fieldId).classList.remove('auto-filled');
+    recalcLive();
+  }
+
+  function onToggleAuto() {
+    const checked = document.getElementById('autoCalcToggle').checked;
+    if (checked) {
+      applyGerindaFormula(true);
+    } else {
+      derivedFields.forEach(k => document.getElementById(k).classList.remove('auto-filled'));
+    }
+    recalcLive();
+  }
+
+  function calcTotalFromObj(obj) {
+    return costFields.reduce((sum, key) => sum + (parseFloat(obj[key]) || 0), 0);
+  }
+
+  function calcSell(total, pct) {
+    return total * (1 + pct / 100);
+  }
+
+  function recalcLive() {
+    let total = 0;
+    costFields.forEach(id => total += getNum(id));
+    const mentahVal = getNum('mentah');
+    const customPct = getNum('customMarginPct');
+
+    document.getElementById('topKpiMentah').textContent = formatRp(mentahVal);
+    document.getElementById('topKpiTotal').textContent = formatRp(total);
+
+    document.getElementById('liveTotal').textContent = formatRp(total);
+    document.getElementById('liveM85').textContent = formatRp(calcSell(total, 85));
+    document.getElementById('liveM75').textContent = formatRp(calcSell(total, 75));
+    document.getElementById('liveM70').textContent = formatRp(calcSell(total, 70));
+    document.getElementById('liveM65').textContent = formatRp(calcSell(total, 65));
+    document.getElementById('liveM55').textContent = formatRp(calcSell(total, 55));
+    document.getElementById('liveM50').textContent = formatRp(calcSell(total, 50));
+    document.getElementById('liveCustomLabel').textContent = `Margin ${customPct}%`;
+    document.getElementById('liveMCustom').textContent = formatRp(calcSell(total, customPct));
+  }
+
+  /* ========================================================= */
+  /* HALAMAN 2 LOGIC (MULTIPLEK)                               */
+  /* ========================================================= */
+  function getMultiplekSubtotal() {
+    return getNum('boardKebutuhanMultiplek') * getNum('boardHargaMultiplek');
+  }
+
+  function getHplSubtotal() {
+    return getNum('boardKebutuhanHpl') * getNum('boardHargaHpl');
+  }
+
+  function applyBoardGerindaFormula(forceAll = false) {
+    const toggle = document.getElementById('boardAutoCalcToggle');
+    if (!toggle.checked) return;
+
+    const gerindaRaw = document.getElementById('boardGerinda').value;
+    const gerinda = parseFloat(gerindaRaw) || 0;
+
+    if (forceAll) {
+      boardDerivedFields.forEach(k => boardManualOverride[k] = false);
+    }
+
+    if (gerindaRaw === '' || gerinda === 0) {
+      boardDerivedFields.forEach(k => {
+        if (!boardManualOverride[k]) setFieldValue(k, 0, false);
+      });
+      return;
+    }
+
+    const rules = {
+      boardJasaFinishing: gerinda * 2.5,
+      boardBahanFinishing: gerinda * 8,
+      boardJasaPacking: (gerinda * 2) / 3,
+      boardBahanPacking: gerinda * 4
+    };
+
+    boardDerivedFields.forEach(k => {
+      if (!boardManualOverride[k]) {
+        setFieldValue(k, rules[k], true);
+      }
+    });
+  }
+
+  function onBoardGerindaChange() {
+    boardDerivedFields.forEach(k => boardManualOverride[k] = false);
+    applyBoardGerindaFormula(false);
+    recalcBoardLive();
+  }
+
+  function onBoardManualDerived(fieldId) {
+    boardManualOverride[fieldId] = true;
+    document.getElementById(fieldId).classList.remove('auto-filled');
+    recalcBoardLive();
+  }
+
+  function onBoardToggleAuto() {
+    const checked = document.getElementById('boardAutoCalcToggle').checked;
+    if (checked) {
+      applyBoardGerindaFormula(true);
+    } else {
+      boardDerivedFields.forEach(k => document.getElementById(k).classList.remove('auto-filled'));
+    }
+    recalcBoardLive();
+  }
+
+  function getBoardMaterialSubtotal() {
+    return getNum('boardKayu') + getMultiplekSubtotal() + getHplSubtotal();
+  }
+
+  function getBoardTotal() {
+    const matSub = getBoardMaterialSubtotal();
+    const gerinda = getNum('boardGerinda');
+    const jf = getNum('boardJasaFinishing');
+    const bf = getNum('boardBahanFinishing');
+    const jp = getNum('boardJasaPacking');
+    const bp = getNum('boardBahanPacking');
+    const besi = getNum('boardBesi');
+    const powder = getNum('boardPowder');
+    const lain = getNum('boardLain');
+
+    return matSub + gerinda + jf + bf + jp + bp + besi + powder + lain;
+  }
+
+  function recalcBoardLive() {
+    const subMult = getMultiplekSubtotal();
+    const subHpl = getHplSubtotal();
+    const matSub = getBoardMaterialSubtotal();
+    const total = getBoardTotal();
+    const customPct = getNum('boardCustomMarginPct');
+
+    document.getElementById('subMultiplekText').textContent = formatRp(subMult);
+    document.getElementById('subHplText').textContent = formatRp(subHpl);
+    document.getElementById('boardSubtotalText').textContent = formatRp(matSub);
+    document.getElementById('boardKpiMaterial').textContent = formatRp(matSub);
+    document.getElementById('boardKpiTotal').textContent = formatRp(total);
+
+    document.getElementById('boardTotal').textContent = formatRp(total);
+    document.getElementById('boardM85').textContent = formatRp(calcSell(total, 85));
+    document.getElementById('boardM75').textContent = formatRp(calcSell(total, 75));
+    document.getElementById('boardM70').textContent = formatRp(calcSell(total, 70));
+    document.getElementById('boardM65').textContent = formatRp(calcSell(total, 65));
+    document.getElementById('boardM55').textContent = formatRp(calcSell(total, 55));
+    document.getElementById('boardM50').textContent = formatRp(calcSell(total, 50));
+    document.getElementById('boardCustomLabel').textContent = `Margin ${customPct}%`;
+    document.getElementById('boardMCustom').textContent = formatRp(calcSell(total, customPct));
+  }
+
+  function handleBoardImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 600;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        boardPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('boardFotoPreview').src = boardPhotoData;
+        document.getElementById('boardFotoPreview').style.display = 'block';
+        document.getElementById('boardFotoPlaceholder').style.display = 'none';
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearBoardPhoto() {
+    boardPhotoData = '';
+    document.getElementById('boardFotoInput').value = '';
+    document.getElementById('boardFotoPreview').style.display = 'none';
+    document.getElementById('boardFotoPlaceholder').style.display = 'block';
+  }
+
+  function resetBoardForm() {
+    ['boardClient', 'boardNama', 'boardUkuran', 'boardNote'].forEach(id => document.getElementById(id).value = '');
+    ['boardKayu', 'boardTebalMultiplek', 'boardKebutuhanMultiplek', 'boardHargaMultiplek',
+     'boardKebutuhanHpl', 'boardHargaHpl', 'boardGerinda',
+     'boardJasaFinishing', 'boardBahanFinishing', 'boardJasaPacking', 'boardBahanPacking',
+     'boardBesi', 'boardPowder', 'boardLain'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('auto-filled');
+    });
+    boardDerivedFields.forEach(k => boardManualOverride[k] = false);
+    document.getElementById('boardAutoCalcToggle').checked = true;
+    document.getElementById('boardCustomMarginPct').value = 60;
+    clearBoardPhoto();
+    updatePreviewCard('board');
+    recalcBoardLive();
+  }
+
+  /* ========================================================= */
+  /* PHOTO & SAVE / REKAP                                      */
+  /* ========================================================= */
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 600;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        currentPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('fotoPreview').src = currentPhotoData;
+        document.getElementById('fotoPreview').style.display = 'block';
+        document.getElementById('fotoPlaceholder').style.display = 'none';
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearPhoto() {
+    currentPhotoData = '';
+    document.getElementById('fotoInput').value = '';
+    document.getElementById('fotoPreview').style.display = 'none';
+    document.getElementById('fotoPlaceholder').style.display = 'block';
+  }
+
+  function updateCounters() {
+    document.getElementById('navCountBadge').textContent = items.length;
+    document.getElementById('rekapTotalItems').textContent = items.length;
+    const totalAllHpp = items.reduce((sum, it) => sum + calcTotalFromObj(it), 0);
+    document.getElementById('rekapSumHpp').textContent = formatRp(totalAllHpp);
+  }
+
+  function saveItem(sourceMode = 'calc') {
+    if (sourceMode === 'board') {
+      const kayu = getNum('boardKayu');
+      const tebalMult = getNum('boardTebalMultiplek');
+      const kebMult = getNum('boardKebutuhanMultiplek');
+      const hrgMult = getNum('boardHargaMultiplek');
+      const subMult = kebMult * hrgMult;
+      const kebHpl = getNum('boardKebutuhanHpl');
+      const hrgHpl = getNum('boardHargaHpl');
+      const subHpl = kebHpl * hrgHpl;
+
+      const boardMeta = {
+        kayu,
+        tebalMultiplek: tebalMult,
+        kebutuhanMultiplek: kebMult,
+        hargaMultiplek: hrgMult,
+        subMultiplek: subMult,
+        kebutuhanHpl: kebHpl,
+        hargaHpl: hrgHpl,
+        subHpl
+      };
+
+      const bahanDesc = [
+        kayu > 0 ? 'Kayu' : '',
+        kebMult > 0 || tebalMult > 0 ? `Multiplek ${tebalMult ? tebalMult + 'mm' : ''} (${kebMult})` : '',
+        kebHpl > 0 ? `HPL/Veneer (${kebHpl})` : ''
+      ].filter(Boolean).join(' + ') || 'Multiplek + HPL/Veneer';
+
+      const record = {
+        id: Date.now().toString(),
+        client: document.getElementById('boardClient').value.trim(),
+        nama: document.getElementById('boardNama').value.trim(),
+        category: 'Multiplek',
+        components: [],
+        boardMeta,
+        mentahManualLocked: true,
+        ukuran: document.getElementById('boardUkuran').value.trim(),
+        bahan: bahanDesc,
+        note: document.getElementById('boardNote').value.trim(),
+        foto: boardPhotoData,
+        customMarginPct: getNum('boardCustomMarginPct'),
+        mentah: kayu,
+        gerinda: getNum('boardGerinda'),
+        jasaFinishing: getNum('boardJasaFinishing'),
+        bahanFinishing: getNum('boardBahanFinishing'),
+        veneer: subHpl,
+        rotan: 0,
+        jasaJok: 0,
+        kainJok: 0,
+        besi: getNum('boardBesi'),
+        powderCoating: getNum('boardPowder'),
+        marmer: 0,
+        lainLain: subMult + getNum('boardLain'),
+        jasaPacking: getNum('boardJasaPacking'),
+        bahanPacking: getNum('boardBahanPacking')
+      };
+      items.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      resetBoardForm();
+      updateCounters();
+      switchPage('rekap');
+      return;
+    }
+
+    const editId = document.getElementById('editId').value;
+    const record = {
+      id: editId || Date.now().toString(),
+      client: document.getElementById('client').value.trim(),
+      nama: document.getElementById('nama').value.trim(),
+      category: document.getElementById('mentahCategory').value,
+      components: JSON.parse(JSON.stringify(currentComponents)),
+      mentahManualLocked,
+      ukuran: document.getElementById('ukuran').value.trim(),
+      bahan: document.getElementById('bahan').value.trim(),
+      note: document.getElementById('note').value.trim(),
+      foto: currentPhotoData,
+      customMarginPct: getNum('customMarginPct')
+    };
+    costFields.forEach(key => record[key] = getNum(key));
+
+    if (editId) {
+      const idx = items.findIndex(x => x.id === editId);
+      if (idx > -1) items[idx] = record;
+    } else {
+      items.unshift(record);
+    }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    resetForm();
+    updateCounters();
+    switchPage('rekap');
+  }
+
+  function editItem(id) {
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+
+    if (item.category === 'Multiplek' || item.category === 'Kayu & Multiplek') {
+      switchPage('board');
+      const bm = item.boardMeta || {};
+      document.getElementById('boardClient').value = item.client || '';
+      document.getElementById('boardNama').value = item.nama || '';
+      document.getElementById('boardUkuran').value = item.ukuran || '';
+      document.getElementById('boardNote').value = item.note || '';
+      document.getElementById('boardCustomMarginPct').value = item.customMarginPct ?? 60;
+      document.getElementById('boardKayu').value = bm.kayu ?? (item.mentah || '');
+      document.getElementById('boardTebalMultiplek').value = bm.tebalMultiplek || '';
+      document.getElementById('boardKebutuhanMultiplek').value = bm.kebutuhanMultiplek || '';
+      document.getElementById('boardHargaMultiplek').value = bm.hargaMultiplek || '';
+      document.getElementById('boardKebutuhanHpl').value = bm.kebutuhanHpl || '';
+      document.getElementById('boardHargaHpl').value = bm.hargaHpl || '';
+      document.getElementById('boardGerinda').value = item.gerinda || '';
+      document.getElementById('boardJasaFinishing').value = item.jasaFinishing || '';
+      document.getElementById('boardBahanFinishing').value = item.bahanFinishing || '';
+      document.getElementById('boardJasaPacking').value = item.jasaPacking || '';
+      document.getElementById('boardBahanPacking').value = item.bahanPacking || '';
+      document.getElementById('boardBesi').value = item.besi || '';
+      document.getElementById('boardPowder').value = item.powderCoating || '';
+      const extraLain = Math.max(0, (item.lainLain || 0) - (bm.subMult || 0));
+      document.getElementById('boardLain').value = extraLain || '';
+
+      if (item.foto) {
+        boardPhotoData = item.foto;
+        document.getElementById('boardFotoPreview').src = item.foto;
+        document.getElementById('boardFotoPreview').style.display = 'block';
+        document.getElementById('boardFotoPlaceholder').style.display = 'none';
+      } else {
+        clearBoardPhoto();
+      }
+      updatePreviewCard('board');
+      recalcBoardLive();
+      bindAllArrowNav();
+      return;
+    }
+
+    switchPage('calc');
+    document.getElementById('formTitle').textContent = 'Kayu — ' + (item.nama || item.client || 'Produk');
+    document.getElementById('editId').value = item.id;
+    document.getElementById('client').value = item.client || '';
+    document.getElementById('nama').value = item.nama || '';
+    document.getElementById('ukuran').value = item.ukuran || '';
+    document.getElementById('bahan').value = item.bahan || '';
+    document.getElementById('note').value = item.note || '';
+    document.getElementById('customMarginPct').value = item.customMarginPct ?? 60;
+
+    const cat = item.category || 'Wardrobe';
+    document.getElementById('mentahCategory').value = cat;
+    if (Array.isArray(item.components) && item.components.length > 0) {
+      currentComponents = JSON.parse(JSON.stringify(item.components));
+    } else {
+      currentComponents = (CATEGORY_TEMPLATES[cat] || ['Komponen 1']).map(n => makeComp(n));
+    }
+    mentahManualLocked = !!item.mentahManualLocked;
+    renderComponents();
+    document.getElementById('breakdownSubtotalText').textContent = formatRp(getBreakdownTotal());
+
+    derivedFields.forEach(k => manualOverride[k] = true);
+    costFields.forEach(key => {
+      const el = document.getElementById(key);
+      el.value = item[key] || '';
+      el.classList.remove('auto-filled');
+    });
+    document.getElementById('mentahSourceTag').textContent = mentahManualLocked ? '[Manual]' : '[Breakdown]';
+
+    if (item.foto) {
+      currentPhotoData = item.foto;
+      document.getElementById('fotoPreview').src = item.foto;
+      document.getElementById('fotoPreview').style.display = 'block';
+      document.getElementById('fotoPlaceholder').style.display = 'none';
+    } else {
+      clearPhoto();
+    }
+
+    updatePreviewCard('calc');
+    recalcLive();
+    bindAllArrowNav();
+  }
+
+  function deleteItem(id) {
+    if (!confirm('Hapus baris perhitungan ini dari rekap?')) return;
+    items = items.filter(x => x.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    updateCounters();
+    renderTable();
+  }
+
+  function duplicateItem(id) {
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+    const copy = {
+      ...item,
+      id: Date.now().toString(),
+      nama: (item.nama || '') + ' (Copy)',
+      components: Array.isArray(item.components) ? item.components.map(c => ({ ...c, id: Math.random().toString(36).slice(2, 9) })) : []
+    };
+    items.unshift(copy);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    updateCounters();
+    renderTable();
+  }
+
+  function resetForm() {
+    document.getElementById('formTitle').textContent = 'Kayu';
+    document.getElementById('editId').value = '';
+    ['client', 'nama', 'ukuran', 'bahan', 'note'].forEach(id => document.getElementById(id).value = '');
+    costFields.forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('auto-filled');
+    });
+    derivedFields.forEach(k => manualOverride[k] = false);
+    document.getElementById('autoCalcToggle').checked = true;
+    document.getElementById('customMarginPct').value = 60;
+    clearPhoto();
+
+    const cat = document.getElementById('mentahCategory').value || 'Wardrobe';
+    currentComponents = (CATEGORY_TEMPLATES[cat] || ['Komponen 1']).map(n => makeComp(n));
+    mentahManualLocked = false;
+    renderComponents();
+    applyBreakdownToMentah(true);
+    updatePreviewCard('calc');
+    recalcLive();
+  }
+
+  function formatCompSummary(item) {
+    if (item.boardMeta && (item.boardMeta.tebalMultiplek || item.boardMeta.kebutuhanMultiplek || item.boardMeta.kebutuhanHpl)) {
+      const bm = item.boardMeta;
+      const pills = [];
+      if (bm.tebalMultiplek || bm.kebutuhanMultiplek) {
+        pills.push(`Mult ${bm.tebalMultiplek || '-'}mm × ${bm.kebutuhanMultiplek || 0}: ${formatRp(bm.subMultiplek)}`);
+      }
+      if (bm.kebutuhanHpl) {
+        pills.push(`HPL/Veneer × ${bm.kebutuhanHpl}: ${formatRp(bm.subHpl)}`);
+      }
+      return pills.map(p => `<span class="comp-pill">${p}</span>`).join(' ');
+    }
+    if (!Array.isArray(item.components) || item.components.length === 0) return '';
+    const active = item.components.filter(c => calcCompSubtotal(c) > 0);
+    if (active.length === 0) return '';
+    return active.map(c => `<span class="comp-pill">${c.name || 'Part'}: ${formatRp(calcCompSubtotal(c))}</span>`).join(' ');
+  }
+
+  function renderTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const catFilter = document.getElementById('filterCategory').value;
+
+    const filtered = items.filter(item => {
+      const normCat = item.category === 'Kayu & Multiplek' ? 'Multiplek' : (item.category || '');
+      const matchText =
+        (item.client || '').toLowerCase().includes(q) ||
+        (item.nama || '').toLowerCase().includes(q) ||
+        normCat.toLowerCase().includes(q) ||
+        (item.bahan || '').toLowerCase().includes(q) ||
+        (item.note || '').toLowerCase().includes(q);
+      const matchCat = !catFilter || (normCat === catFilter);
+      return matchText && matchCat;
+    });
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="31" class="text-center" style="padding:28px; color:var(--muted);">Belum ada data perhitungan yang sesuai filter. Klik <strong>+ Hitung Produk Baru</strong> untuk mulai mencatat.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach((item, index) => {
+      const total = calcTotalFromObj(item);
+      const customPct = item.customMarginPct ?? 60;
+      const compChips = formatCompSummary(item);
+      const displayCat = item.category === 'Kayu & Multiplek' ? 'Multiplek' : (item.category || '-');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-center">${index + 1}</td>
+        <td class="text-center no-print">
+          <button type="button" class="btn-soft" style="padding:4px 9px; font-size:0.74rem;" onclick="editItem('${item.id}')">Edit</button>
+          <button type="button" class="btn-soft" style="padding:4px 9px; font-size:0.74rem;" onclick="duplicateItem('${item.id}')">Copy</button>
+          <button type="button" class="btn-soft" style="padding:4px 9px; font-size:0.74rem; color:#b91c1c;" onclick="deleteItem('${item.id}')">Hapus</button>
+        </td>
+        <td class="text-left"><strong>${item.client || '-'}</strong></td>
+        <td class="text-left">${item.note || '-'}</td>
+        <td class="text-center">${item.foto ? `<img src="${item.foto}" class="thumb-tbl" />` : '-'}</td>
+        <td class="text-left"><strong>${item.nama || '-'}</strong></td>
+        <td class="text-center">${displayCat}</td>
+        <td class="text-center">${item.ukuran || '-'}</td>
+        <td class="text-left">${item.bahan || '-'}</td>
+        <td class="text-right">${item.mentah ? formatRp(item.mentah) : '-'}${!item.boardMeta && compChips ? '<div>' + compChips + '</div>' : ''}</td>
+        ${costFields.slice(1).map(k => {
+          const valStr = item[k] ? formatRp(item[k]) : '-';
+          const extra = (k === 'lainLain' && item.boardMeta && compChips) ? '<div>' + compChips + '</div>' : '';
+          return `<td>${valStr}${extra}</td>`;
+        }).join('')}
+        <td class="col-total">${formatRp(total)}</td>
+        <td class="col-m-blue">${formatRp(calcSell(total, 85))}</td>
+        <td>${formatRp(calcSell(total, 75))}</td>
+        <td>${formatRp(calcSell(total, 70))}</td>
+        <td class="col-m-teal">${formatRp(calcSell(total, 65))}</td>
+        <td>${formatRp(calcSell(total, 55))}</td>
+        <td class="col-m-dark">${formatRp(calcSell(total, 50))}</td>
+        <td><strong>${customPct}%:</strong> ${formatRp(calcSell(total, customPct))}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Init
+  loadTemplateForCategory('Wardrobe');
+  updatePreviewCard('calc');
+  updatePreviewCard('board');
+  recalcLive();
+  recalcBoardLive();
+  updateCounters();
+  renderTable();
+  bindAllArrowNav();
+  window.addEventListener('resize', bindAllArrowNav);
+</script>
+</body>
+</html>
